@@ -121,7 +121,7 @@ function render(data) {
   requestAnimationFrame(() => $("bar").style.width = Math.min(pct, 100) + "%");
   $("pct").textContent = pct.toLocaleString("fr-FR", {maximumFractionDigits: 2}) + " % de l'objectif";
   const lastD = data[data.length - 1].d;
-  $("last").textContent = "dernière bière le " + lastD.toLocaleDateString("fr-FR") + " à " + lastD.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+  $("last").textContent = "Dernière actualisation le " + lastD.toLocaleDateString("fr-FR") + " à " + lastD.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
 
   // Série de jours, du premier message à aujourd'hui
   const perDay = {}, lastT = {};
