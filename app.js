@@ -1,4 +1,3 @@
-// ⬇️ Colle ici le lien CSV de l'onglet « Public » (Fichier → Partager → Publier sur le Web)
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWdAI__gURXK_zzpfCiykf-4dftQsoHwT5uL1g0xfccG33nVnAC5qlQiz763UiYcI0zYDawpO28Uai/pub?gid=442276529&single=true&output=csv";
 const OBJECTIF = 100000;
 
@@ -47,7 +46,7 @@ async function load() {
   }
 }
 
-// Graduations « rondes » pour l'axe vertical
+// Graduations 
 function ticks(max) {
   const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
   const step = Math.max((f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag, 1);
@@ -55,7 +54,7 @@ function ticks(max) {
   return {t, top: t[t.length - 1]};
 }
 
-// Courbe ou barres, avec axe vertical gradué et dates en abscisse
+// Courbe et barres
 function chart(el, items, kind) {
   const W = Math.max(el.clientWidth, 280), H = kind === "line" ? 240 : 200;
   const L = 48, R = 8, T = 10, B = 26, pw = W - L - R, ph = H - T - B, n = items.length;
@@ -92,21 +91,21 @@ function drawCharts() {
   chart($("days"), S.recent.map(x => ({d: x.d, v: x.n})), "bars");
 }
 
-// Classement complet : barres, nombre de bières et part du total
+// Classement complet
 function list(rank) {
   const tot = rank.reduce((s, r) => s + r[1], 0);
   return rank.map(([w, n], i) =>
     `<div class="row"><span class="pos">${i + 1}</span><span class="who">${esc(w)}</span><div class="track"><i style="width:${n / rank[0][1] * 100}%"></i></div><b>${fmt(n)} <small>${(n / tot * 100).toLocaleString("fr-FR", {maximumFractionDigits: 1})} %</small></b></div>`).join("");
 }
 
-// Top 3 de la page d'accueil
+// Top 3 page accueil
 function podium(rank) {
   return rank.slice(0, 3).map(([w, n], i) =>
     `<div class="pod"><span class="medal">${i + 1}</span><span class="pw">${esc(w)}</span><b>${fmt(n)}</b></div>`).join("");
 }
 
 function render(data) {
-  // Classement par personne (présent sur l'accueil en top 3 et sur la page classement)
+  // Classement par personne index + class
   const by = {}; data.forEach(x => by[x.who] = (by[x.who] || 0) + x.n);
   const rank = Object.entries(by).sort((a, b) => b[1] - a[1]);
   if ($("rank")) $("rank").innerHTML = list(rank);
@@ -114,7 +113,7 @@ function render(data) {
   if ($("top3")) $("top3").innerHTML = podium(rank);
   if (!$("total")) return;
 
-  // Total du compteur et progression
+  // Total et progress
   const total = Math.max(...data.map(x => x.t || 0));
   const pct = total / OBJECTIF * 100;
   $("total").textContent = fmt(total);
@@ -123,7 +122,7 @@ function render(data) {
   const lastD = data[data.length - 1].d;
   $("last").textContent = "Dernière actualisation le " + lastD.toLocaleDateString("fr-FR") + " à " + lastD.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
 
-  // Série de jours, du premier message à aujourd'hui
+  // Série de jours 
   const perDay = {}, lastT = {};
   data.forEach(x => { const k = dayKey(x.d); perDay[k] = (perDay[k] || 0) + x.n; if (x.t) lastT[k] = x.t; });
   const start = new Date(data[0].d.getFullYear(), data[0].d.getMonth(), data[0].d.getDate());
@@ -134,7 +133,7 @@ function render(data) {
     all.push({d: new Date(d), n: perDay[k] || 0, t: run});
   }
 
-  // Rythme et date d'arrivée estimée
+  // Rythme
   const recent = all.slice(-30);
   const rate = recent.reduce((s, x) => s + x.n, 0) / recent.length;
   $("rate").textContent = rate.toLocaleString("fr-FR", {maximumFractionDigits: 1});
