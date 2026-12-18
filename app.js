@@ -1,3 +1,10 @@
+//Compteur trafic
+const gc = document.createElement("script");
+gc.async = true;
+gc.src = "//gc.zgo.at/count.js";
+gc.dataset.goatcounter = "https://defi100k.goatcounter.com/count";
+document.head.appendChild(gc);
+
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWdAI__gURXK_zzpfCiykf-4dftQsoHwT5uL1g0xfccG33nVnAC5qlQiz763UiYcI0zYDawpO28Uai/pub?gid=442276529&single=true&output=csv";
 const OBJECTIF = 100000;
 
