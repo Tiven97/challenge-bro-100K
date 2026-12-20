@@ -143,20 +143,17 @@ function recordsPage(data) {
   // Par personne
   const by = {};
   data.forEach(x => (by[x.who] = by[x.who] || []).push(x));
-  const R = {s: [], h: [], d: []};
+  const R = {s: [], h: []};
   Object.entries(by).forEach(([who, ev]) => {
     const per = {}; ev.forEach(x => per[dI(x.d)] = (per[dI(x.d)] || 0) + x.n);
     const idx = Object.keys(per).map(Number).sort((a, b) => a - b), s = run(idx);
     R.s.push({who, v: s.len, sub: span(s)});
-    const bd = idx.reduce((a, i) => per[i] > per[a] ? i : a, idx[0]);
-    R.d.push({who, v: per[bd], sub: iS(bd)});
     // Fenêtre glissante de 24 h
     let sum = 0, l = 0, bw = {v: 0, t: ev[0].d};
     ev.forEach(x => { sum += x.n; while (x.d - ev[l].d >= 864e5) sum -= ev[l++].n; if (sum > bw.v) bw = {v: sum, t: ev[l].d}; });
     R.h.push({who, v: bw.v, sub: "dès le " + bw.t.toLocaleDateString("fr-FR", {day: "numeric", month: "numeric"}) + " à " + bw.t.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})});
   });
-  $("recs").innerHTML = card("Série de jours consécutifs", R.s, J) + card("Le plus de bières en 24 h", R.h, B) +
-    card("Meilleure journée", R.d, B);
+   $("recs").innerHTML = card("Série de jours consécutifs", R.s, J) + card("Le plus de bières en 24 h", R.h, B);
 }
 
 function render(data) {
