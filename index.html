@@ -12,7 +12,7 @@
 <header>
   <img src="logo.png" alt="Brolala, bar de quartier, murs vivants">
   <h1>Le défi des 100 000 bières</h1>
-  <nav><a href="index.html" aria-current="page">Accueil</a><a href="classement.html">Classement</a></nav>
+  <nav><a href="index.html" aria-current="page">Accueil</a><a href="classement.html">Classement</a><a href="records.html">Records</a></nav>
 </header>
 <p id="err"></p>
 
@@ -28,7 +28,7 @@
     <div><b id="rate">…</b><span>bières par jour sur les 30 derniers jours</span></div>
     <div><b id="eta">…</b><span id="etaSub">arrivée estimée à 100 000</span></div>
     <div><b id="best">…</b><span id="bestSub">meilleure journée</span></div>
-    <div><b id="streak">…</b><span>plus longue série de jours consécutifs</span></div>
+    <div><b id="people">…</b><span>participants au défi</span></div>
   </div>
 </section>
 
@@ -38,7 +38,9 @@
   <a class="more" href="classement.html">Voir le classement complet →</a>
 </section>
 
-<section><h2>Progression du total</h2><div id="curve"></div></section>
+<section><h2>Progression du total et des participants</h2>
+  <p class="legend"><span class="lg"><i></i>Total de bières (échelle de gauche)</span><span class="lg"><i class="k2"></i>Participants (échelle de droite)</span></p>
+  <div id="curve"></div></section>
 <section><h2>Bières par jour sur les 30 derniers jours</h2><div id="days"></div></section>
 </main>
 <script src="app.js"></script>

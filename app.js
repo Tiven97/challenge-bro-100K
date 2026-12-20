@@ -1,4 +1,4 @@
-//Compteur trafic
+// Suivi des visites (GoatCounter)
 const gc = document.createElement("script");
 gc.async = true;
 gc.src = "//gc.zgo.at/count.js";
@@ -53,7 +53,7 @@ async function load() {
   }
 }
 
-// Graduations 
+// Graduations « rondes » pour l'axe vertical
 function ticks(max) {
   const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
   const step = Math.max((f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag, 1);
@@ -61,10 +61,10 @@ function ticks(max) {
   return {t, top: t[t.length - 1]};
 }
 
-// Courbe et barres
-function chart(el, items, kind) {
+// Courbe ou barres
+function chart(el, items, kind, extra) {
   const W = Math.max(el.clientWidth, 280), H = kind === "line" ? 240 : 200;
-  const L = 48, R = 8, T = 10, B = 26, pw = W - L - R, ph = H - T - B, n = items.length;
+  const L = 48, R = extra ? 40 : 8, T = 10, B = 26, pw = W - L - R, ph = H - T - B, n = items.length;
   const {t, top} = ticks(Math.max(...items.map(x => x.v), 1));
   const y = v => T + ph - v / top * ph;
   const x = i => kind === "line" ? L + (n > 1 ? i * pw / (n - 1) : pw / 2) : L + (i + .5) * pw / n;
@@ -82,6 +82,15 @@ function chart(el, items, kind) {
       s += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(T + ph - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#ee7203" opacity="${it.v ? 1 : .3}"><title>${it.d.toLocaleDateString("fr-FR")} : ${it.v}</title></rect>`;
     });
   }
+  if (extra) {
+    // Participants : courbe en escalier, échelle à droite
+    const e = ticks(Math.max(...extra, 1)), y2 = v => T + ph - v / e.top * ph;
+    e.t.forEach(v => s += `<text class="ax" x="${W - R + 6}" y="${y2(v) + 4}">${v}</text>`);
+    const pts = extra.map((v, i) => [x(i), y2(v)]);
+    let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+    for (let i = 1; i < n; i++) d += "L" + pts[i][0].toFixed(1) + " " + pts[i - 1][1].toFixed(1) + "L" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+    s += `<path d="${d}" fill="none" stroke="#1b110a" stroke-width="2" stroke-dasharray="6 4"/>`;
+  }
   s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#1b110a" stroke-width="2"/>`;
   const k = Math.min(n, W < 420 ? 3 : 5), years = new Set(items.map(it => it.d.getFullYear())).size > 1;
   const f = years ? {day: "numeric", month: "short", year: "2-digit"} : {day: "numeric", month: "short"};
@@ -94,33 +103,76 @@ function chart(el, items, kind) {
 
 function drawCharts() {
   if (!S || !$("curve")) return;
+  chart($("curve"), S.all.map(x => ({d: x.d, v: x.t})), "line", S.all.map(x => x.p));
+  chart($("days"), S.recent.map(x => ({d: x.d, v: x.n})), "bars");
+}
+
+function drawCharts() {
+  if (!S || !$("curve")) return;
   chart($("curve"), S.all.map(x => ({d: x.d, v: x.t})), "line");
   chart($("days"), S.recent.map(x => ({d: x.d, v: x.n})), "bars");
 }
 
-// Classement complet
+// Classement complet 
 function list(rank) {
   const tot = rank.reduce((s, r) => s + r[1], 0);
   return rank.map(([w, n], i) =>
     `<div class="row"><span class="pos">${i + 1}</span><span class="who">${esc(w)}</span><div class="track"><i style="width:${n / rank[0][1] * 100}%"></i></div><b>${fmt(n)} <small>${(n / tot * 100).toLocaleString("fr-FR", {maximumFractionDigits: 1})} %</small></b></div>`).join("");
 }
 
-// Top 3 page accueil
+// Top 3 de la page d'accueil
 function podium(rank) {
   return rank.slice(0, 3).map(([w, n], i) =>
     `<div class="pod"><span class="medal">${i + 1}</span><span class="pw">${esc(w)}</span><b>${fmt(n)}</b></div>`).join("");
 }
 
+const J = v => v > 1 ? "jours" : "jour", B = v => v > 1 ? "bières" : "bière";
+
+// Une carte de records : le top 3
+function card(title, rows, unit) {
+  rows.sort((a, b) => b.v - a.v);
+  return `<div class="rec"><h3>${title}</h3><ol>` + rows.slice(0, 3).map(r =>
+    `<li><span>${esc(r.who)}<small>${r.sub}</small></span><b>${fmt(r.v)} ${unit(r.v)}</b></li>`).join("") + "</ol></div>";
+}
+
+function recordsPage(data) {
+  const dI = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  const iS = i => new Date(i * 864e5).toLocaleDateString("fr-FR", {timeZone: "UTC"});
+  // Plus longue série de jours consécutifs
+  const run = idx => {
+    let b = {len: 0, end: 0}, l = 0;
+    idx.forEach((i, k) => { l = k && i === idx[k - 1] + 1 ? l + 1 : 1; if (l > b.len) b = {len: l, end: i}; });
+    return {...b, last: l};
+  };
+  const span = b => iS(b.end - b.len + 1) + " → " + iS(b.end);
+
+  // Par personne
+  const by = {};
+  data.forEach(x => (by[x.who] = by[x.who] || []).push(x));
+  const R = {s: [], h: []};
+  Object.entries(by).forEach(([who, ev]) => {
+    const per = {}; ev.forEach(x => per[dI(x.d)] = (per[dI(x.d)] || 0) + x.n);
+    const idx = Object.keys(per).map(Number).sort((a, b) => a - b), s = run(idx);
+    R.s.push({who, v: s.len, sub: span(s)});
+    // Fenêtre glissante de 24 h
+    let sum = 0, l = 0, bw = {v: 0, t: ev[0].d};
+    ev.forEach(x => { sum += x.n; while (x.d - ev[l].d >= 864e5) sum -= ev[l++].n; if (sum > bw.v) bw = {v: sum, t: ev[l].d}; });
+    R.h.push({who, v: bw.v, sub: "dès le " + bw.t.toLocaleDateString("fr-FR", {day: "numeric", month: "numeric"}) + " à " + bw.t.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})});
+  });
+    $("recs").innerHTML = card("Série de jours consécutifs", R.s, J) + card("Le plus de bières en 24 h", R.h, B);
+}
+
 function render(data) {
-  // Classement par personne index + class
+  // Classement par personne (présent sur l'accueil en top 3 et sur la page classement)
   const by = {}; data.forEach(x => by[x.who] = (by[x.who] || 0) + x.n);
   const rank = Object.entries(by).sort((a, b) => b[1] - a[1]);
   if ($("rank")) $("rank").innerHTML = list(rank);
   if ($("sum")) $("sum").textContent = fmt(data.reduce((s, x) => s + x.n, 0)) + " bières comptées, " + rank.length + " participants";
   if ($("top3")) $("top3").innerHTML = podium(rank);
+  if ($("recs")) recordsPage(data);
   if (!$("total")) return;
 
-  // Total et progress
+  // Total du compteur et progression
   const total = Math.max(...data.map(x => x.t || 0));
   const pct = total / OBJECTIF * 100;
   $("total").textContent = fmt(total);
@@ -129,7 +181,7 @@ function render(data) {
   const lastD = data[data.length - 1].d;
   $("last").textContent = "Dernière actualisation le " + lastD.toLocaleDateString("fr-FR") + " à " + lastD.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
 
-  // Série de jours 
+  // Série de jours, du premier message à aujourd'hui
   const perDay = {}, lastT = {};
   data.forEach(x => { const k = dayKey(x.d); perDay[k] = (perDay[k] || 0) + x.n; if (x.t) lastT[k] = x.t; });
   const start = new Date(data[0].d.getFullYear(), data[0].d.getMonth(), data[0].d.getDate());
@@ -140,7 +192,7 @@ function render(data) {
     all.push({d: new Date(d), n: perDay[k] || 0, t: run});
   }
 
-  // Rythme
+  // Rythme et date d'arrivée estimée
   const recent = all.slice(-30);
   const rate = recent.reduce((s, x) => s + x.n, 0) / recent.length;
   $("rate").textContent = rate.toLocaleString("fr-FR", {maximumFractionDigits: 1});
@@ -155,9 +207,6 @@ function render(data) {
   const best = all.reduce((a, b) => b.n > a.n ? b : a);
   $("best").textContent = fmt(best.n) + " bières";
   $("bestSub").textContent = "meilleure journée, le " + best.d.toLocaleDateString("fr-FR");
-  let streak = 0, cur = 0;
-  all.forEach(x => { cur = x.n > 0 ? cur + 1 : 0; streak = Math.max(streak, cur); });
-  $("streak").textContent = streak + (streak > 1 ? " jours" : " jour");
 
   S = {all, recent};
   drawCharts();
