@@ -53,7 +53,7 @@ async function load() {
   }
 }
 
-// Graduations « rondes » pour l'axe vertical
+// Graduations
 function ticks(max) {
   const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
   const step = Math.max((f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag, 1);
@@ -107,13 +107,7 @@ function drawCharts() {
   chart($("days"), S.recent.map(x => ({d: x.d, v: x.n})), "bars");
 }
 
-function drawCharts() {
-  if (!S || !$("curve")) return;
-  chart($("curve"), S.all.map(x => ({d: x.d, v: x.t})), "line");
-  chart($("days"), S.recent.map(x => ({d: x.d, v: x.n})), "bars");
-}
-
-// Classement complet 
+// Classement complet
 function list(rank) {
   const tot = rank.reduce((s, r) => s + r[1], 0);
   return rank.map(([w, n], i) =>
@@ -149,21 +143,24 @@ function recordsPage(data) {
   // Par personne
   const by = {};
   data.forEach(x => (by[x.who] = by[x.who] || []).push(x));
-  const R = {s: [], h: []};
+  const R = {s: [], h: [], d: []};
   Object.entries(by).forEach(([who, ev]) => {
     const per = {}; ev.forEach(x => per[dI(x.d)] = (per[dI(x.d)] || 0) + x.n);
     const idx = Object.keys(per).map(Number).sort((a, b) => a - b), s = run(idx);
     R.s.push({who, v: s.len, sub: span(s)});
+    const bd = idx.reduce((a, i) => per[i] > per[a] ? i : a, idx[0]);
+    R.d.push({who, v: per[bd], sub: iS(bd)});
     // Fenêtre glissante de 24 h
     let sum = 0, l = 0, bw = {v: 0, t: ev[0].d};
     ev.forEach(x => { sum += x.n; while (x.d - ev[l].d >= 864e5) sum -= ev[l++].n; if (sum > bw.v) bw = {v: sum, t: ev[l].d}; });
     R.h.push({who, v: bw.v, sub: "dès le " + bw.t.toLocaleDateString("fr-FR", {day: "numeric", month: "numeric"}) + " à " + bw.t.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})});
   });
-    $("recs").innerHTML = card("Série de jours consécutifs", R.s, J) + card("Le plus de bières en 24 h", R.h, B);
+  $("recs").innerHTML = card("Série de jours consécutifs", R.s, J) + card("Le plus de bières en 24 h", R.h, B) +
+    card("Meilleure journée", R.d, B);
 }
 
 function render(data) {
-  // Classement par personne (présent sur l'accueil en top 3 et sur la page classement)
+  // Classement 
   const by = {}; data.forEach(x => by[x.who] = (by[x.who] || 0) + x.n);
   const rank = Object.entries(by).sort((a, b) => b[1] - a[1]);
   if ($("rank")) $("rank").innerHTML = list(rank);
@@ -179,17 +176,20 @@ function render(data) {
   requestAnimationFrame(() => $("bar").style.width = Math.min(pct, 100) + "%");
   $("pct").textContent = pct.toLocaleString("fr-FR", {maximumFractionDigits: 2}) + " % de l'objectif";
   const lastD = data[data.length - 1].d;
-  $("last").textContent = "Dernière actualisation le " + lastD.toLocaleDateString("fr-FR") + " à " + lastD.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+  $("last").textContent = "dernière bière le " + lastD.toLocaleDateString("fr-FR") + " à " + lastD.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
 
   // Série de jours, du premier message à aujourd'hui
   const perDay = {}, lastT = {};
   data.forEach(x => { const k = dayKey(x.d); perDay[k] = (perDay[k] || 0) + x.n; if (x.t) lastT[k] = x.t; });
   const start = new Date(data[0].d.getFullYear(), data[0].d.getMonth(), data[0].d.getDate());
   const end = new Date(); end.setHours(0, 0, 0, 0);
+  const firstDay = {}; data.forEach(x => { if (!(x.who in firstDay)) firstDay[x.who] = dayKey(x.d); });
+  const joins = Object.values(firstDay);
+  $("people").textContent = joins.length;
   const all = []; let run = 0;
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     const k = dayKey(d); run = lastT[k] || run;
-    all.push({d: new Date(d), n: perDay[k] || 0, t: run});
+    all.push({d: new Date(d), n: perDay[k] || 0, t: run, p: joins.filter(j => j <= k).length});
   }
 
   // Rythme et date d'arrivée estimée
