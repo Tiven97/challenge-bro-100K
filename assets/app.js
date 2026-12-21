@@ -6,6 +6,7 @@ gc.dataset.goatcounter = "https://defi100k.goatcounter.com/count";
 document.head.appendChild(gc);
 
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWdAI__gURXK_zzpfCiykf-4dftQsoHwT5uL1g0xfccG33nVnAC5qlQiz763UiYcI0zYDawpO28Uai/pub?gid=442276529&single=true&output=csv";
+const NEWS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWdAI__gURXK_zzpfCiykf-4dftQsoHwT5uL1g0xfccG33nVnAC5qlQiz763UiYcI0zYDawpO28Uai/pub?gid=1212762042&single=true&output=csv";
 const OBJECTIF = 100000;
 
 const $ = id => document.getElementById(id);
@@ -15,6 +16,7 @@ const num = x => Number(String(x || "").replace(/\s/g, "").replace(",", "."));
 const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const longDate = d => d.toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
 let S = null;
+let newsLoaded = false, newsLoading = false;
 
 function parseCSV(t) {
   const rows = []; let r = [], c = "", q = false;
@@ -34,6 +36,65 @@ function parseDate(s) {
   const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
   if (m) return new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0));
   const d = new Date(s); return isNaN(d) ? null : d;
+}
+
+function parseNewsDate(s) {
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (!m) {
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+  const d = new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  return d.getFullYear() === +m[3] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? d : null;
+}
+
+async function loadNews() {
+  const status = $("newsStatus"), list = $("newsList");
+  if (!status || !list || newsLoaded || newsLoading) return;
+  if (NEWS_CSV_URL.startsWith("COLLE")) {
+    status.textContent = "Ajoute le lien CSV de l’onglet News dans assets/app.js pour afficher les actualités.";
+    return;
+  }
+
+  newsLoading = true;
+  status.textContent = "Chargement des actualités…";
+  try {
+    const res = await fetch(NEWS_CSV_URL + (NEWS_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
+    if (!res.ok) throw new Error("erreur " + res.status + ", vérifie que l’onglet News est publié en CSV");
+    const rows = parseCSV(await res.text()).slice(1);
+    if (!rows.length) {
+      status.textContent = "Aucune actualité publiée pour le moment.";
+      newsLoaded = true;
+      return;
+    }
+    const news = rows
+      .map(r => ({d: parseNewsDate((r[0] || "").trim()), title: (r[1] || "").trim(), text: (r[2] || "").trim()}))
+      .filter(x => x.d && x.title && x.text)
+      .sort((a, b) => b.d - a.d)
+      .slice(0, 2);
+    if (!news.length) throw new Error("aucune actualité exploitable; vérifie les colonnes Date, Titre et Texte");
+    list.innerHTML = news.map(x =>
+      `<article class="news-item"><time datetime="${x.d.toISOString()}">${x.d.toLocaleDateString("fr-FR")}</time><div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div></article>`
+    ).join("");
+    $("newsCount").textContent = news.length + (news.length === 1 ? " actu" : " actus");
+    status.textContent = "";
+    newsLoaded = true;
+  } catch (e) {
+    status.textContent = "Impossible de charger les actualités : " + e.message + ".";
+  } finally {
+    newsLoading = false;
+  }
+}
+
+function setupNews() {
+  const button = $("newsToggle"), panel = $("newsPanel");
+  if (!button || !panel) return;
+  button.addEventListener("click", () => {
+    const open = panel.hidden;
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    if (open) loadNews();
+  });
 }
 
 async function load() {
@@ -212,4 +273,5 @@ function render(data) {
 }
 
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawCharts, 150); });
+setupNews();
 load();
