@@ -191,21 +191,21 @@ function render(data) {
     all.push({d: new Date(d), n: perDay[k] || 0, t: run, p: joins.filter(j => j <= k).length, a: whoDay[k] ? whoDay[k].size : 0});
   }
 
-  // Rythme et date d'arrivée estimée
+  // Rythme moyen global et date de fin estimée
   const recent = all.slice(-30);
-  const rate = recent.reduce((s, x) => s + x.n, 0) / recent.length;
+  const rate = all.reduce((s, x) => s + x.n, 0) / all.length;
   $("rate").textContent = rate.toLocaleString("fr-FR", {maximumFractionDigits: 1});
   if (total >= OBJECTIF) { $("eta").textContent = "Objectif atteint"; $("etaSub").textContent = "bravo à tous"; }
   else if (rate > 0) {
     const eta = new Date(); eta.setDate(eta.getDate() + Math.ceil((OBJECTIF - total) / rate));
     $("eta").textContent = longDate(eta);
-    $("etaSub").textContent = "arrivée estimée à 100 000, au rythme actuel";
+    $("etaSub").textContent = "au rythme actuel";
   } else $("eta").textContent = "…";
 
   // Records
   const best = all.reduce((a, b) => b.n > a.n ? b : a);
   $("best").textContent = fmt(best.n) + " bières";
-  $("bestSub").textContent = "meilleure journée, le " + best.d.toLocaleDateString("fr-FR");
+  $("bestSub").textContent = "(" + best.d.toLocaleDateString("fr-FR") + ")";
 
   S = {all, recent};
   drawCharts();
