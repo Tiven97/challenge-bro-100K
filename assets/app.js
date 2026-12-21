@@ -82,14 +82,13 @@ function chart(el, items, kind, extra) {
       s += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(T + ph - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#ee7203" opacity="${it.v ? 1 : .3}"><title>${it.d.toLocaleDateString("fr-FR")} : ${it.v}</title></rect>`;
     });
   }
-  if (extra) {
-    // Participants : courbe en escalier, échelle à droite
+    if (extra) {
+    // Participants : courbe à échelle droite, en noir pour contraster avec les barres orange
     const e = ticks(Math.max(...extra, 1)), y2 = v => T + ph - v / e.top * ph;
     e.t.forEach(v => s += `<text class="ax" x="${W - R + 6}" y="${y2(v) + 4}">${v}</text>`);
     const pts = extra.map((v, i) => [x(i), y2(v)]);
-    let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
-    for (let i = 1; i < n; i++) d += "L" + pts[i][0].toFixed(1) + " " + pts[i - 1][1].toFixed(1) + "L" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
-    s += `<path d="${d}" fill="none" stroke="#1b110a" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s += `<path d="${pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("")}" fill="none" stroke="#1b110a" stroke-width="2.5" stroke-linejoin="round"/>`;
+    pts.forEach((p, i) => s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#1b110a"><title>${items[i].d.toLocaleDateString("fr-FR")} : ${extra[i]} participant${extra[i] > 1 ? "s" : ""}</title></circle>`);
   }
   s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#1b110a" stroke-width="2"/>`;
   const k = Math.min(n, W < 420 ? 3 : 5), years = new Set(items.map(it => it.d.getFullYear())).size > 1;
@@ -103,8 +102,8 @@ function chart(el, items, kind, extra) {
 
 function drawCharts() {
   if (!S || !$("curve")) return;
-  chart($("curve"), S.all.map(x => ({d: x.d, v: x.t})), "line", S.all.map(x => x.p));
-  chart($("days"), S.recent.map(x => ({d: x.d, v: x.n})), "bars");
+  chart($("curve"), S.all.map(x => ({d: x.d, v: x.t})), "line");
+  chart($("days"), S.recent.map(x => ({d: x.d, v: x.n})), "bars", S.recent.map(x => x.a));
 }
 
 // Classement complet
@@ -173,11 +172,14 @@ function render(data) {
   requestAnimationFrame(() => $("bar").style.width = Math.min(pct, 100) + "%");
   $("pct").textContent = pct.toLocaleString("fr-FR", {maximumFractionDigits: 2}) + " % de l'objectif";
   const lastD = data[data.length - 1].d;
-  $("last").textContent = "dernière bière le " + lastD.toLocaleDateString("fr-FR") + " à " + lastD.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+  $("last").textContent = "Dernière actualisation le " + lastD.toLocaleDateString("fr-FR") + " à " + lastD.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
 
   // Série de jours, du premier message à aujourd'hui
-  const perDay = {}, lastT = {};
-  data.forEach(x => { const k = dayKey(x.d); perDay[k] = (perDay[k] || 0) + x.n; if (x.t) lastT[k] = x.t; });
+    const perDay = {}, lastT = {}, whoDay = {};
+  data.forEach(x => {
+    const k = dayKey(x.d); perDay[k] = (perDay[k] || 0) + x.n; if (x.t) lastT[k] = x.t;
+    (whoDay[k] = whoDay[k] || new Set()).add(x.who); // personnes ayant posté ce jour-là
+  });
   const start = new Date(data[0].d.getFullYear(), data[0].d.getMonth(), data[0].d.getDate());
   const end = new Date(); end.setHours(0, 0, 0, 0);
   const firstDay = {}; data.forEach(x => { if (!(x.who in firstDay)) firstDay[x.who] = dayKey(x.d); });
@@ -186,7 +188,7 @@ function render(data) {
   const all = []; let run = 0;
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     const k = dayKey(d); run = lastT[k] || run;
-    all.push({d: new Date(d), n: perDay[k] || 0, t: run, p: joins.filter(j => j <= k).length});
+    all.push({d: new Date(d), n: perDay[k] || 0, t: run, p: joins.filter(j => j <= k).length, a: whoDay[k] ? whoDay[k].size : 0});
   }
 
   // Rythme et date d'arrivée estimée
