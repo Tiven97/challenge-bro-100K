@@ -12,7 +12,7 @@
 <header>
   <img src="assets/logo.png" alt="Brolala, bar de quartier, murs vivants">
   <h1>Le défi des 100 000 bières</h1>
-  <nav><a href="index.html" aria-current="page">Accueil</a><a href="classement.html">Classement</a><a href="records.html">Records</a></nav>
+  <nav><a href="index.html" aria-current="page">Accueil</a><a href="classement.html">Classement</a><a class="nav-records" href="records.html" aria-label="Records, nouveau">Records</a></nav>
 </header>
 <p id="err"></p>
 
@@ -25,10 +25,10 @@
 
 <section>
   <div class="facts">
-    <div><b id="rate">…</b><span>bières par jour sur les 30 derniers jours</span></div>
-    <div><b id="eta">…</b><span id="etaSub">arrivée estimée à 100 000</span></div>
-    <div><b id="best">…</b><span id="bestSub">meilleure journée</span></div>
-    <div><b id="people">…</b><span>participants au défi</span></div>
+    <div><span class="fact-title">Rythme moyen</span><b id="rate">…</b><span>bières par jour</span></div>
+    <div><span class="fact-title">Fin estimée</span><b id="eta">…</b><span id="etaSub">au rythme actuel</span></div>
+    <div><span class="fact-title">Record journalier</span><b id="best">…</b><span id="bestSub"></span></div>
+    <div><span class="fact-title">Participants</span><b id="people">…</b></div>
   </div>
 </section>
 
