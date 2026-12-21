@@ -10,7 +10,15 @@
 <body>
 <main>
 <header>
-  <img src="assets/logo.png" alt="Brolala, bar de quartier, murs vivants">
+  <div class="brand-row">
+    <img src="assets/logo.png" alt="Brolala, bar de quartier, murs vivants">
+    <button class="news-toggle" id="newsToggle" type="button" aria-expanded="false" aria-controls="newsPanel" aria-label="Afficher les deux dernières actualités"><span class="news-dot" aria-hidden="true"></span>News</button>
+  </div>
+  <section class="news-panel" id="newsPanel" aria-labelledby="newsHeading" hidden>
+    <div class="news-heading"><h2 id="newsHeading">Les dernières nouvelles</h2><span id="newsCount">Jusqu’à 2 actus</span></div>
+    <p class="news-status" id="newsStatus" role="status" aria-live="polite">Ouvre News pour afficher les actualités.</p>
+    <div class="news-list" id="newsList"></div>
+  </section>
   <h1>Le défi des 100 000 bières</h1>
   <nav><a href="index.html">Accueil</a><a href="classement.html">Classement</a><a class="nav-records" href="records.html" aria-current="page" aria-label="Records, nouveau">Records</a></nav>
 </header>
