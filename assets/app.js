@@ -127,8 +127,8 @@ function chart(el, items, kind, extra) {
   const L = 48, R = 8, n = items.length;
   const narrow = window.matchMedia("(max-width: 500px)").matches;
   const W = Math.max(el.clientWidth, 280);
-  const H = kind === "line" ? 240 : kind === "bars" && narrow ? 216 : 200;
-  const T = kind === "bars" ? 22 : 10, B = kind === "bars" && narrow ? 42 : 26, pw = W - L - R, ph = H - T - B;
+  const H = kind === "line" ? 240 : 200;
+  const T = kind === "bars" ? 22 : 10, B = 26, pw = W - L - R, ph = H - T - B;
   const {t, top} = ticks(Math.max(...items.map(x => x.v), 1));
   const y = v => T + ph - v / top * ph;
   const x = i => kind === "line" ? L + (n > 1 ? i * pw / (n - 1) : pw / 2) : L + (i + .5) * pw / n;
@@ -151,8 +151,9 @@ function chart(el, items, kind, extra) {
       if ((narrow ? bw >= 11.5 : bw >= 16) && it.v) {
         s += `<text class="lbl" x="${x(i).toFixed(1)}" y="${(T + ph - h - 4).toFixed(1)}" text-anchor="middle">${it.v}</text>`;
       }
-      if (extra && narrow) s += `<text class="lbl participant" x="${x(i).toFixed(1)}" y="${(y(0) + 14).toFixed(1)}" text-anchor="middle">${extra[i]}</text>`;
-      else if (bw >= 16 && hp >= 14) s += `<text class="lbl in" x="${x(i).toFixed(1)}" y="${(T + ph - hp / 2 + 4).toFixed(1)}" text-anchor="middle">${extra[i]}</text>`;
+      if (extra && bw >= (narrow ? 11.5 : 16) && hp >= (narrow ? 10 : 14)) {
+        s += `<text class="lbl in" x="${x(i).toFixed(1)}" y="${(T + ph - hp / 2 + (narrow ? 3 : 4)).toFixed(1)}" text-anchor="middle">${extra[i]}</text>`;
+      }
     });
   }
   s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#1b110a" stroke-width="2"/>`;
