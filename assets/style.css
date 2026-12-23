@@ -55,7 +55,7 @@ nav a.nav-records{gap:5px}
 nav a.nav-records::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--or)}
 nav a.nav-records[aria-current]::after{outline:2px solid #fff;outline-offset:1px}
 @media(max-width:500px){nav{gap:6px}nav a{padding-left:11px;padding-right:11px}.facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
-@media(max-width:500px){#days{overflow-x:auto}#days svg{max-width:none}.lbl{font-size:10px}}
+@media(max-width:500px){.lbl{font-size:clamp(8px,2.5vw,9px)}}
 .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .pod{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border:3px solid var(--ink);border-radius:6px 22px 6px 22px}
 .pod:first-child{background:var(--ink);color:#fff}

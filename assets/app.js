@@ -126,8 +126,7 @@ function ticks(max) {
 function chart(el, items, kind, extra) {
   const L = 48, R = 8, n = items.length;
   const narrow = window.matchMedia("(max-width: 500px)").matches;
-  const minBarWidth = kind === "bars" && narrow ? 20 : 0;
-  const W = Math.max(el.clientWidth, 280, L + R + n * (minBarWidth + 3));
+  const W = Math.max(el.clientWidth, 280);
   const H = kind === "line" ? 240 : kind === "bars" && narrow ? 216 : 200;
   const T = kind === "bars" ? 22 : 10, B = kind === "bars" && narrow ? 42 : 26, pw = W - L - R, ph = H - T - B;
   const {t, top} = ticks(Math.max(...items.map(x => x.v), 1));
@@ -149,7 +148,7 @@ function chart(el, items, kind, extra) {
       s += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(T + ph - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#ee7203" opacity="${it.v ? 1 : .3}"><title>${tip}</title></rect>`;
       if (hp) s += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(T + ph - hp).toFixed(1)}" width="${bw.toFixed(1)}" height="${hp.toFixed(1)}" fill="#1b110a"><title>${tip}</title></rect>`;
       // Nombres sur les barres : seulement si la barre est assez large
-      if (bw >= 16 && it.v) {
+      if ((narrow ? bw >= 11.5 : bw >= 16) && it.v) {
         s += `<text class="lbl" x="${x(i).toFixed(1)}" y="${(T + ph - h - 4).toFixed(1)}" text-anchor="middle">${it.v}</text>`;
       }
       if (extra && narrow) s += `<text class="lbl participant" x="${x(i).toFixed(1)}" y="${(y(0) + 14).toFixed(1)}" text-anchor="middle">${extra[i]}</text>`;
@@ -258,7 +257,7 @@ function render(data) {
   }
 
   // Rythme moyen global et date de fin estimée
-  const recent = all.slice(-30);
+  const recent = all.slice(-15);
   const rate = all.reduce((s, x) => s + x.n, 0) / all.length;
   $("rate").textContent = rate.toLocaleString("fr-FR", {maximumFractionDigits: 1});
   if (total >= OBJECTIF) { $("eta").textContent = "Objectif atteint"; $("etaSub").textContent = "bravo à tous"; }
