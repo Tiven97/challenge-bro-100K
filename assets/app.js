@@ -14,7 +14,7 @@ const fmt = n => Math.round(n).toLocaleString("fr-FR");
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = x => Number(String(x || "").replace(/\s/g, "").replace(",", "."));
 const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-const longDate = d => d.toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"});
+const shortDate = d => d.toLocaleDateString("fr-FR", {day: "2-digit", month: "2-digit", year: "numeric"});
 let S = null;
 let newsLoaded = false, newsLoading = false;
 
@@ -264,14 +264,14 @@ function render(data) {
   if (total >= OBJECTIF) { $("eta").textContent = "Objectif atteint"; $("etaSub").textContent = "bravo à tous"; }
   else if (rate > 0) {
     const eta = new Date(); eta.setDate(eta.getDate() + Math.ceil((OBJECTIF - total) / rate));
-    $("eta").textContent = longDate(eta);
+    $("eta").textContent = shortDate(eta);
     $("etaSub").textContent = "au rythme actuel";
   } else $("eta").textContent = "…";
 
   // Records
   const best = all.reduce((a, b) => b.n > a.n ? b : a);
   $("best").textContent = fmt(best.n) + " bières";
-  $("bestSub").textContent = "(" + best.d.toLocaleDateString("fr-FR") + ")";
+  $("bestSub").textContent = best.d.toLocaleDateString("fr-FR", {weekday: "long", day: "2-digit", month: "2-digit", year: "numeric"});
 
   S = {all, recent};
   drawCharts();
