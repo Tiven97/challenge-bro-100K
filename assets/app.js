@@ -7,6 +7,7 @@ document.head.appendChild(gc);
 
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWdAI__gURXK_zzpfCiykf-4dftQsoHwT5uL1g0xfccG33nVnAC5qlQiz763UiYcI0zYDawpO28Uai/pub?gid=442276529&single=true&output=csv";
 const NEWS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWdAI__gURXK_zzpfCiykf-4dftQsoHwT5uL1g0xfccG33nVnAC5qlQiz763UiYcI0zYDawpO28Uai/pub?gid=1212762042&single=true&output=csv";
+const RECRUITS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWdAI__gURXK_zzpfCiykf-4dftQsoHwT5uL1g0xfccG33nVnAC5qlQiz763UiYcI0zYDawpO28Uai/pub?gid=53965282&single=true&output=csv";
 const OBJECTIF = 100000;
 
 const $ = id => document.getElementById(id);
@@ -17,6 +18,9 @@ const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2,
 const shortDate = d => d.toLocaleDateString("fr-FR", {day: "2-digit", month: "2-digit", year: "numeric"});
 let S = null;
 let newsLoaded = false, newsLoading = false;
+let recruitsLoaded = false, recruitsLoading = false;
+const RANK_PAGE_SIZE = 50;
+const rankPages = {drinks: 1, recruits: 1};
 
 function parseCSV(t) {
   const rows = []; let r = [], c = "", q = false;
@@ -97,6 +101,77 @@ function setupNews() {
   });
 }
 
+async function fetchRecruitmentRank() {
+  const res = await fetch(RECRUITS_CSV_URL + "&t=" + Date.now());
+  if (!res.ok) throw new Error("erreur " + res.status + ", vérifie que l’onglet des recrutements est publié en CSV");
+  const rows = parseCSV(await res.text()).slice(1);
+  const by = {};
+  rows.forEach(r => {
+    const who = (r[0] || "").trim(), count = num(r[1]);
+    if (who && Number.isFinite(count) && count >= 0) by[who] = (by[who] || 0) + count;
+  });
+  const rank = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  if (!rank.length) throw new Error("aucune ligne exploitable dans le CSV");
+  return rank;
+}
+
+async function loadRecruits() {
+  const status = $("recruitsStatus");
+  if (!status || recruitsLoaded || recruitsLoading) return;
+
+  recruitsLoading = true;
+  status.textContent = "Chargement du classement des recrutements…";
+  try {
+    const rank = await fetchRecruitmentRank();
+    const total = rank.reduce((sum, [, count]) => sum + count, 0);
+    renderRank(rank, "recruitsRank", "recruitsPagination", "recruits");
+    $("recruitsSum").textContent = fmt(total) + " recrues, " + rank.length + " recruteurs";
+    status.textContent = "";
+    recruitsLoaded = true;
+  } catch (e) {
+    status.textContent = "Impossible de charger les données de recrutement : " + e.message + ".";
+  } finally {
+    recruitsLoading = false;
+  }
+}
+
+async function loadRecruitmentTop3() {
+  const status = $("recruitmentTop3Status");
+  if (!status) return;
+  try {
+    $("recruitsTop3").innerHTML = podium(await fetchRecruitmentRank());
+    status.textContent = "";
+  } catch (e) {
+    status.textContent = "Impossible de charger les données de recrutement : " + e.message + ".";
+  }
+}
+
+function setupRankingTabs() {
+  const tabs = [$("drinksTab"), $("recruitsTab")];
+  const panels = [$("drinksPanel"), $("recruitsPanel")];
+  if (tabs.some(tab => !tab) || panels.some(panel => !panel)) return;
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => {
+    tabs.forEach((item, index) => {
+      const selected = index === i;
+      item.setAttribute("aria-selected", String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      panels[index].hidden = !selected;
+    });
+    if (i === 1) loadRecruits();
+  }));
+  tabs.forEach((tab, i) => tab.addEventListener("keydown", event => {
+    const next = event.key === "ArrowRight" ? (i + 1) % tabs.length
+      : event.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length
+      : event.key === "Home" ? 0
+      : event.key === "End" ? tabs.length - 1
+      : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  }));
+}
+
 async function load() {
   try {
     if (CSV_URL.startsWith("COLLE")) throw new Error("le lien CSV n'est pas encore renseigné dans app.js");
@@ -173,10 +248,31 @@ function drawCharts() {
 }
 
 // Classement complet
-function list(rank) {
-  const tot = rank.reduce((s, r) => s + r[1], 0);
+function list(rank, offset = 0, fullRank = rank) {
+  const tot = fullRank.reduce((s, r) => s + r[1], 0);
+  const max = fullRank.length ? fullRank[0][1] : 0;
   return rank.map(([w, n], i) =>
-    `<div class="row"><span class="pos">${i + 1}</span><span class="who">${esc(w)}</span><div class="track"><i style="width:${n / rank[0][1] * 100}%"></i></div><b>${fmt(n)} <small>${(n / tot * 100).toLocaleString("fr-FR", {maximumFractionDigits: 1})} %</small></b></div>`).join("");
+    `<div class="row"><span class="pos">${i + offset + 1}</span><span class="who">${esc(w)}</span><div class="track"><i style="width:${max ? n / max * 100 : 0}%"></i></div><b><span class="rank-value">${fmt(n)}</span><small class="rank-share">${(tot ? n / tot * 100 : 0).toLocaleString("fr-FR", {maximumFractionDigits: 1})} %</small></b></div>`).join("");
+}
+
+function renderRank(rank, listId, paginationId, pageKey) {
+  const pageCount = Math.max(1, Math.ceil(rank.length / RANK_PAGE_SIZE));
+  const page = Math.min(rankPages[pageKey], pageCount);
+  rankPages[pageKey] = page;
+  const offset = (page - 1) * RANK_PAGE_SIZE;
+  $(listId).innerHTML = list(rank.slice(offset, page * RANK_PAGE_SIZE), offset, rank);
+
+  const controls = $(paginationId);
+  controls.hidden = pageCount <= 1;
+  controls.innerHTML = `<button type="button" data-page="previous" ${page === 1 ? "disabled" : ""}>Précédent</button><span aria-live="polite">Page ${page} / ${pageCount}</span><button type="button" data-page="next" ${page === pageCount ? "disabled" : ""}>Suivant</button>`;
+  controls.querySelector('[data-page="previous"]').addEventListener("click", () => {
+    rankPages[pageKey]--;
+    renderRank(rank, listId, paginationId, pageKey);
+  });
+  controls.querySelector('[data-page="next"]').addEventListener("click", () => {
+    rankPages[pageKey]++;
+    renderRank(rank, listId, paginationId, pageKey);
+  });
 }
 
 // Top 3 de la page d'accueil
@@ -225,7 +321,7 @@ function render(data) {
   // Classement 
   const by = {}; data.forEach(x => by[x.who] = (by[x.who] || 0) + x.n);
   const rank = Object.entries(by).sort((a, b) => b[1] - a[1]);
-  if ($("rank")) $("rank").innerHTML = list(rank);
+  if ($("rank")) renderRank(rank, "rank", "drinksPagination", "drinks");
   if ($("sum")) $("sum").textContent = fmt(data.reduce((s, x) => s + x.n, 0)) + " bières comptées, " + rank.length + " participants";
   if ($("top3")) $("top3").innerHTML = podium(rank);
   if ($("recs")) recordsPage(data);
@@ -279,4 +375,6 @@ function render(data) {
 
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawCharts, 150); });
 setupNews();
+setupRankingTabs();
 load();
+loadRecruitmentTop3();
