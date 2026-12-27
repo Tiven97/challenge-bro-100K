@@ -20,14 +20,27 @@
     <div class="news-list" id="newsList"></div>
   </section>
   <h1>Le défi des 100 000 bières</h1>
-  <nav><a href="index.html">Accueil</a><a href="classement.html" aria-current="page">Classement</a><a class="nav-records" href="records.html" aria-label="Records, nouveau">Records</a></nav>
+  <nav><a href="index.html">Accueil</a><a class="nav-classements" href="classement.html" aria-current="page">Classements</a><a href="records.html">Records</a></nav>
 </header>
 <p id="err"></p>
 
 <section>
   <h2>Classement complet</h2>
-  <p id="sum"></p>
-  <div id="rank"></div>
+  <div class="ranking-tabs" role="tablist" aria-label="Type de classement">
+    <button id="drinksTab" type="button" role="tab" aria-selected="true" aria-controls="drinksPanel">Boissons</button>
+    <button class="recruits-tab" id="recruitsTab" type="button" role="tab" aria-selected="false" aria-controls="recruitsPanel" tabindex="-1">Recrutements</button>
+  </div>
+  <div id="drinksPanel" role="tabpanel" aria-labelledby="drinksTab">
+    <p id="sum"></p>
+    <div id="rank"></div>
+    <div class="rank-pagination" id="drinksPagination" aria-label="Pagination du classement des boissons" hidden></div>
+  </div>
+  <div id="recruitsPanel" role="tabpanel" aria-labelledby="recruitsTab" hidden>
+    <p class="ranking-status" id="recruitsStatus" role="status" aria-live="polite">Les données de recrutement seront chargées à l’ouverture de cet onglet.</p>
+    <p id="recruitsSum"></p>
+    <div id="recruitsRank"></div>
+    <div class="rank-pagination" id="recruitsPagination" aria-label="Pagination du classement des recrutements" hidden></div>
+  </div>
 </section>
 </main>
 <script src="assets/app.js"></script>

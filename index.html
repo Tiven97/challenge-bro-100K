@@ -20,7 +20,7 @@
     <div class="news-list" id="newsList"></div>
   </section>
   <h1>Le défi des 100 000 bières</h1>
-  <nav><a href="index.html" aria-current="page">Accueil</a><a href="classement.html">Classement</a><a class="nav-records" href="records.html" aria-label="Records, nouveau">Records</a></nav>
+  <nav><a href="index.html" aria-current="page">Accueil</a><a class="nav-classements" href="classement.html">Classements</a><a href="records.html">Records</a></nav>
 </header>
 <p id="err"></p>
 
@@ -41,9 +41,13 @@
 </section>
 
 <section>
-  <h2>Le top 3</h2>
+  <h2>TOP 3</h2>
+  <h3 class="podium-category">Boissons</h3>
   <div class="podium" id="top3"></div>
-  <a class="more" href="classement.html">Voir le classement complet →</a>
+  <h3 class="podium-category">Recrutements</h3>
+  <p class="ranking-status" id="recruitmentTop3Status" role="status" aria-live="polite">Chargement du top 3 des recrutements…</p>
+  <div class="podium" id="recruitsTop3"></div>
+  <a class="more" href="classement.html">Voir les classements complets</a>
 </section>
 
 <section><h2>Progression du total</h2><div id="curve"></div></section>
