@@ -3,59 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="rankingsMetaTitle">Brolala – Classement du défi des 100 000 bières</title>
-<link rel="icon" type="image/png" href="assets/images/picto.png">
+<title>Brolala – Classement du défi des 100 000 bières</title>
+<link rel="icon" type="image/png" href="cpicto.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <main>
 <header>
   <div class="brand-row">
-    <img src="assets/images/logo.png" alt="Brolala, bar de quartier, murs vivants" data-i18n-alt="logoAlt">
-    <div class="brand-actions">
-      <button class="language-toggle" id="languageToggle" type="button" aria-label="Passer le site en anglais"><span class="language-option" data-language-option="fr"><svg class="flag-icon" aria-hidden="true" viewBox="0 0 60 40"><path fill="#fff" d="M0 0h60v40H0z"/><path fill="#002395" d="M0 0h20v40H0z"/><path fill="#ed2939" d="M40 0h20v40H40z"/></svg>FR</span><span class="language-separator" aria-hidden="true">↔</span><span class="language-option" data-language-option="en"><svg class="flag-icon" aria-hidden="true" viewBox="0 0 60 40"><path fill="#012169" d="M0 0h60v40H0z"/><path fill="#fff" d="M0 0v4l54 36h6v-4L6 0zM60 0v4L6 40H0v-4L54 0z"/><path fill="#c8102e" d="M0 0v2l57 38h3v-2L3 0zM60 0v2L3 40H0v-2L57 0z"/><path fill="#fff" d="M24 0h12v40H24zM0 14h60v12H0z"/><path fill="#c8102e" d="M27 0h6v40h-6zM0 17h60v6H0z"/></svg>EN</span></button>
-      <button class="news-toggle" id="newsToggle" type="button" aria-expanded="false" aria-controls="newsPanel" aria-label="Afficher les deux dernières actualités" data-i18n-aria="newsToggleAria"><span class="news-dot" aria-hidden="true"></span><span data-i18n="newsToggle">News</span></button>
-    </div>
+    <img src="assets/logo.png" alt="Brolala, bar de quartier, murs vivants">
+    <button class="news-toggle" id="newsToggle" type="button" aria-expanded="false" aria-controls="newsPanel" aria-label="Afficher les deux dernières actualités"><span class="news-dot" aria-hidden="true"></span>News</button>
   </div>
   <section class="news-panel" id="newsPanel" aria-labelledby="newsHeading" hidden>
-    <div class="news-heading"><h2 id="newsHeading" data-i18n="latestNews">Les dernières nouvelles</h2><span id="newsCount" data-i18n="newsCountMax">Jusqu’à 2 actus</span></div>
-    <p class="news-status" id="newsStatus" role="status" aria-live="polite" data-i18n="newsClosed">Ouvre News pour afficher les actualités.</p>
+    <div class="news-heading"><h2 id="newsHeading">Les dernières nouvelles</h2><span id="newsCount">Jusqu’à 2 actus</span></div>
+    <p class="news-status" id="newsStatus" role="status" aria-live="polite">Ouvre News pour afficher les actualités.</p>
     <div class="news-list" id="newsList"></div>
   </section>
-  <h1 data-i18n="challengeTitle">Le défi des 100 000 bières</h1>
-  <nav><a href="index.html" data-i18n="navHome">Accueil</a><a href="classement.html" aria-current="page" data-i18n="navRankings">Classements</a><a href="records.html" data-i18n="navRecords">Records</a></nav>
+  <h1>Le défi des 100 000 bières</h1>
+  <nav><a href="index.html">Accueil</a><a class="nav-classements" href="classement.html" aria-current="page">Classements</a><a href="records.html">Records</a></nav>
 </header>
 <p id="err"></p>
 
-<section class="panel">
-  <h2 data-i18n="fullRanking">Classement complet</h2>
-  <div class="ranking-tabs" role="tablist" aria-label="Type de classement" data-i18n-aria="rankingTypeAria">
-    <button id="drinksTab" type="button" role="tab" aria-selected="true" aria-controls="drinksPanel" data-i18n="drinksTab">Boissons</button>
-    <button id="recruitsTab" type="button" role="tab" aria-selected="false" aria-controls="recruitsPanel" tabindex="-1" data-i18n="recruitsTab">Recrutements</button>
+<section>
+  <h2>Classement complet</h2>
+  <div class="ranking-tabs" role="tablist" aria-label="Type de classement">
+    <button id="drinksTab" type="button" role="tab" aria-selected="true" aria-controls="drinksPanel">Boissons</button>
+    <button class="recruits-tab" id="recruitsTab" type="button" role="tab" aria-selected="false" aria-controls="recruitsPanel" tabindex="-1">Recrutements</button>
   </div>
   <div id="drinksPanel" role="tabpanel" aria-labelledby="drinksTab">
-    <div class="ranking-summary-row">
-      <p id="sum"></p>
-      <div class="rank-search"><label for="drinksSearch" data-i18n="rankingSearchLabel">Rechercher un nom</label><input id="drinksSearch" type="search" data-i18n-placeholder="rankingSearchPlaceholder" placeholder="2 caractères minimum" autocomplete="off"></div>
-    </div>
-    <p class="rank-movement-note" data-i18n="rankMovementInfo">Évolution de la position par rapport à il y a 7 jours.</p>
-    <p class="rank-search-empty" id="drinksNoResults" role="status" hidden></p>
+    <p id="sum"></p>
     <div id="rank"></div>
-    <div class="rank-pagination" id="drinksPagination" aria-label="Pagination du classement des boissons" data-i18n-aria="drinksPaginationAria" hidden></div>
+    <div class="rank-pagination" id="drinksPagination" aria-label="Pagination du classement des boissons" hidden></div>
   </div>
   <div id="recruitsPanel" role="tabpanel" aria-labelledby="recruitsTab" hidden>
-    <p class="ranking-status" id="recruitsStatus" role="status" aria-live="polite" data-i18n="recruitmentDataOnOpen">Les données de recrutement seront chargées à l’ouverture de cet onglet.</p>
-    <div class="ranking-summary-row">
-      <p id="recruitsSum"></p>
-      <div class="rank-search"><label for="recruitsSearch" data-i18n="rankingSearchLabel">Rechercher un nom</label><input id="recruitsSearch" type="search" data-i18n-placeholder="rankingSearchPlaceholder" placeholder="2 caractères minimum" autocomplete="off"></div>
-    </div>
-    <p class="rank-search-empty" id="recruitsNoResults" role="status" hidden></p>
+    <p class="ranking-status" id="recruitsStatus" role="status" aria-live="polite">Les données de recrutement seront chargées à l’ouverture de cet onglet.</p>
+    <p id="recruitsSum"></p>
     <div id="recruitsRank"></div>
-    <div class="rank-pagination" id="recruitsPagination" aria-label="Pagination du classement des recrutements" data-i18n-aria="recruitsPaginationAria" hidden></div>
+    <div class="rank-pagination" id="recruitsPagination" aria-label="Pagination du classement des recrutements" hidden></div>
   </div>
 </section>
 </main>
-<script src="assets/i18n.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

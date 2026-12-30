@@ -3,36 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="recordsMetaTitle">Brolala – Records du défi des 100 000 bières</title>
-<link rel="icon" type="image/png" href="assets/images/picto.png">
+<title>Brolala – Records du défi des 100 000 bières</title>
+<link rel="icon" type="image/png" href="assets/picto.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <main>
 <header>
   <div class="brand-row">
-    <img src="assets/images/logo.png" alt="Brolala, bar de quartier, murs vivants" data-i18n-alt="logoAlt">
-    <div class="brand-actions">
-      <button class="language-toggle" id="languageToggle" type="button" aria-label="Passer le site en anglais"><span class="language-option" data-language-option="fr"><svg class="flag-icon" aria-hidden="true" viewBox="0 0 60 40"><path fill="#fff" d="M0 0h60v40H0z"/><path fill="#002395" d="M0 0h20v40H0z"/><path fill="#ed2939" d="M40 0h20v40H40z"/></svg>FR</span><span class="language-separator" aria-hidden="true">↔</span><span class="language-option" data-language-option="en"><svg class="flag-icon" aria-hidden="true" viewBox="0 0 60 40"><path fill="#012169" d="M0 0h60v40H0z"/><path fill="#fff" d="M0 0v4l54 36h6v-4L6 0zM60 0v4L6 40H0v-4L54 0z"/><path fill="#c8102e" d="M0 0v2l57 38h3v-2L3 0zM60 0v2L3 40H0v-2L57 0z"/><path fill="#fff" d="M24 0h12v40H24zM0 14h60v12H0z"/><path fill="#c8102e" d="M27 0h6v40h-6zM0 17h60v6H0z"/></svg>EN</span></button>
-      <button class="news-toggle" id="newsToggle" type="button" aria-expanded="false" aria-controls="newsPanel" aria-label="Afficher les deux dernières actualités" data-i18n-aria="newsToggleAria"><span class="news-dot" aria-hidden="true"></span><span data-i18n="newsToggle">News</span></button>
-    </div>
+    <img src="assets/logo.png" alt="Brolala, bar de quartier, murs vivants">
+    <button class="news-toggle" id="newsToggle" type="button" aria-expanded="false" aria-controls="newsPanel" aria-label="Afficher les deux dernières actualités"><span class="news-dot" aria-hidden="true"></span>News</button>
   </div>
   <section class="news-panel" id="newsPanel" aria-labelledby="newsHeading" hidden>
-    <div class="news-heading"><h2 id="newsHeading" data-i18n="latestNews">Les dernières nouvelles</h2><span id="newsCount" data-i18n="newsCountMax">Jusqu’à 2 actus</span></div>
-    <p class="news-status" id="newsStatus" role="status" aria-live="polite" data-i18n="newsClosed">Ouvre News pour afficher les actualités.</p>
+    <div class="news-heading"><h2 id="newsHeading">Les dernières nouvelles</h2><span id="newsCount">Jusqu’à 2 actus</span></div>
+    <p class="news-status" id="newsStatus" role="status" aria-live="polite">Ouvre News pour afficher les actualités.</p>
     <div class="news-list" id="newsList"></div>
   </section>
-  <h1 data-i18n="challengeTitle">Le défi des 100 000 bières</h1>
-  <nav><a href="index.html" data-i18n="navHome">Accueil</a><a href="classement.html" data-i18n="navRankings">Classements</a><a href="records.html" aria-current="page" data-i18n="navRecords">Records</a></nav>
+  <h1>Le défi des 100 000 bières</h1>
+  <nav><a href="index.html">Accueil</a><a class="nav-classements" href="classement.html">Classements</a><a href="records.html" aria-current="page">Records</a></nav>
 </header>
 <p id="err"></p>
 
-<section class="panel">
-  <h2 data-i18n="personRecords">Les records par personne</h2>
+<section>
+  <h2>Les records par personne</h2>
   <div class="recs" id="recs"></div>
 </section>
 </main>
-<script src="assets/i18n.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
