@@ -3,58 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brolala – Le défi des 100 000 bières</title>
-<link rel="icon" type="image/png" href="assets/picto.png">
+<title data-i18n="metaTitle">Brolala – Le défi des 100 000 bières</title>
+<link rel="icon" type="image/png" href="assets/images/picto.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <main>
 <header>
   <div class="brand-row">
-    <img src="assets/logo.png" alt="Brolala, bar de quartier, murs vivants">
-    <button class="news-toggle" id="newsToggle" type="button" aria-expanded="false" aria-controls="newsPanel" aria-label="Afficher les deux dernières actualités"><span class="news-dot" aria-hidden="true"></span>News</button>
+    <img src="assets/images/logo.png" alt="Brolala, bar de quartier, murs vivants" data-i18n-alt="logoAlt">
+    <div class="brand-actions">
+      <button class="language-toggle" id="languageToggle" type="button" aria-label="Passer le site en anglais"><span class="language-option" data-language-option="fr"><svg class="flag-icon" aria-hidden="true" viewBox="0 0 60 40"><path fill="#fff" d="M0 0h60v40H0z"/><path fill="#002395" d="M0 0h20v40H0z"/><path fill="#ed2939" d="M40 0h20v40H40z"/></svg>FR</span><span class="language-separator" aria-hidden="true">↔</span><span class="language-option" data-language-option="en"><svg class="flag-icon" aria-hidden="true" viewBox="0 0 60 40"><path fill="#012169" d="M0 0h60v40H0z"/><path fill="#fff" d="M0 0v4l54 36h6v-4L6 0zM60 0v4L6 40H0v-4L54 0z"/><path fill="#c8102e" d="M0 0v2l57 38h3v-2L3 0zM60 0v2L3 40H0v-2L57 0z"/><path fill="#fff" d="M24 0h12v40H24zM0 14h60v12H0z"/><path fill="#c8102e" d="M27 0h6v40h-6zM0 17h60v6H0z"/></svg>EN</span></button>
+      <button class="news-toggle" id="newsToggle" type="button" aria-expanded="false" aria-controls="newsPanel" aria-label="Afficher les deux dernières actualités" data-i18n-aria="newsToggleAria"><span class="news-dot" aria-hidden="true"></span><span data-i18n="newsToggle">News</span></button>
+    </div>
   </div>
   <section class="news-panel" id="newsPanel" aria-labelledby="newsHeading" hidden>
-    <div class="news-heading"><h2 id="newsHeading">Les dernières nouvelles</h2><span id="newsCount">Jusqu’à 2 actus</span></div>
-    <p class="news-status" id="newsStatus" role="status" aria-live="polite">Ouvre News pour afficher les actualités.</p>
+    <div class="news-heading"><h2 id="newsHeading" data-i18n="latestNews">Les dernières nouvelles</h2><span id="newsCount" data-i18n="newsCountMax">Jusqu’à 2 actus</span></div>
+    <p class="news-status" id="newsStatus" role="status" aria-live="polite" data-i18n="newsClosed">Ouvre News pour afficher les actualités.</p>
     <div class="news-list" id="newsList"></div>
   </section>
-  <h1>Le défi des 100 000 bières</h1>
-  <nav><a href="index.html" aria-current="page">Accueil</a><a class="nav-classements" href="classement.html">Classements</a><a href="records.html">Records</a></nav>
+  <h1 data-i18n="challengeTitle">Le défi des 100 000 bières</h1>
+  <nav><a href="index.html" aria-current="page" data-i18n="navHome">Accueil</a><a href="classement.html" data-i18n="navRankings">Classements</a><a href="records.html" data-i18n="navRecords">Records</a></nav>
 </header>
 <p id="err"></p>
 
 <section class="hero">
-  <div class="top"><div class="big" id="total">…</div><div class="picto-wrap" aria-hidden="true"><div class="picto"></div><svg class="picto-hat" viewBox="0 0 40 34"><path fill="#d71920" d="M4 26C11 12 23 3 34 3c-4 5-4 10 2 14L9 29z"/><path fill="#fff" d="M5 25c8-1 20-3 30-8l4 5c-10 6-22 9-33 8-4 0-5-3-1-5z"/><circle cx="35" cy="4" r="4" fill="#fff"/></svg></div></div>
-  <p class="of">bières sur 100 000</p>
+  <div class="top"><div class="big" id="total">…</div><div class="picto-wrap" aria-hidden="true"><div class="picto"></div><img class="picto-hat" src="assets/images/party-hat.svg" alt=""></div></div>
+  <p class="of"><span data-i18n="beersOutOf">bières sur 100 000</span> <span id="pct"></span></p>
   <div class="glass"><div id="bar"></div></div>
-  <div class="sub"><span id="pct"></span><span id="last"></span></div>
+  <div class="equivalence-grid" aria-label="Équivalences du total">
+    <div class="equiv-item">
+      <div class="equiv-heading">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.8S5.8 10 5.8 14.6a6.2 6.2 0 0 0 12.4 0C18.2 10 12 2.8 12 2.8Z"/><path d="M9 15.2a3 3 0 0 0 2.5 2.8"/></svg>
+        <b id="equivLitres">…</b>
+      </div>
+      <span class="equiv-label" data-i18n="equivBeer">de bière</span>
+    </div>
+    <div class="equiv-item">
+      <div class="equiv-heading">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3.5C5.6 5.8 5 8.5 5 12s.6 6.2 2 8.5h10c1.4-2.3 2-5 2-8.5s-.6-6.2-2-8.5H7Z"/><path d="M6 7.5h12M5.3 9.5c4.3 1.2 9.1 1.2 13.4 0M5.3 14.5c4.3-1.2 9.1-1.2 13.4 0M6 16.5h12"/></svg>
+        <b id="equivFuts">…</b>
+      </div>
+      <span class="equiv-label" data-i18n="equivKegs">de 20 L chacun</span>
+    </div>
+    <div class="equiv-item">
+      <div class="equiv-heading">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.6-1.6-.9-2.7-.9-1.5 0-2.4.8-2.4 1.9 0 3 5.3 1.4 5.3 4.5 0 1.3-1.1 2.3-2.8 2.3-1.1 0-2.1-.4-2.9-1.1M12.5 6v12"/></svg>
+        <b id="priceEstimate">…</b>
+      </div>
+      <span class="equiv-label" data-i18n="equivPrice">à 6,25 € la bière (médiane FR)</span>
+    </div>
+  </div>
+  <div class="sub"><span id="last"></span></div>
 </section>
 
-<section>
+<section class="panel">
   <div class="facts">
-    <div><span class="fact-title">Rythme moyen</span><b id="rate">…</b><span>bières par jour</span></div>
-    <div><span class="fact-title">Fin estimée</span><b id="eta">…</b><span id="etaSub">au rythme actuel</span></div>
-    <div><span class="fact-title">Record journalier</span><b id="best">…</b><span id="bestSub"></span></div>
-    <div><span class="fact-title">Participants</span><b id="people">…</b></div>
+    <div><span class="fact-title" data-i18n="averageRate">Rythme moyen</span><b id="rate">…</b><span data-i18n="beersPerDay">bières par jour</span></div>
+    <div><span class="fact-title" data-i18n="estimatedEnd">Fin estimée</span><b id="eta">…</b><span id="etaSub" data-i18n="atCurrentRate">au rythme actuel</span></div>
+    <div class="fact-highlight"><span class="fact-title" data-i18n="dailyRecord">Record journalier</span><b id="best">…</b><span id="bestSub"></span></div>
+    <div><span class="fact-title" data-i18n="participants">Participants</span><b id="people">…</b></div>
   </div>
 </section>
 
-<section>
-  <h2>TOP 3</h2>
-  <h3 class="podium-category">Boissons</h3>
+<section class="panel">
+  <h2 data-i18n="top3">TOP 3</h2>
+  <h3 class="podium-category" data-i18n="bestDrinkers">Meilleurs buveurs</h3>
   <div class="podium" id="top3"></div>
-  <h3 class="podium-category">Recrutements</h3>
-  <p class="ranking-status" id="recruitmentTop3Status" role="status" aria-live="polite">Chargement du top 3 des recrutements…</p>
+  <h3 class="podium-category" data-i18n="bestRecruiters">Meilleurs recruteurs</h3>
+  <p class="ranking-status" id="recruitmentTop3Status" role="status" aria-live="polite" data-i18n="loadingRecruitmentTop">Chargement du top 3 des recrutements…</p>
   <div class="podium" id="recruitsTop3"></div>
-  <a class="more" href="classement.html">Voir les classements complets</a>
+  <a class="more" href="classement.html" data-i18n="viewFullRankings">Voir les classements complets</a>
 </section>
 
-<section><h2>Progression du total</h2><div id="curve"></div></section>
-<section><h2>Bières et participants par jour sur les 15 derniers jours</h2>
-  <p class="legend"><span class="lg"><i></i>Bières par jour</span><span class="lg"><i class="k2"></i>Participants actifs (en bas de chaque barre)</span></p>
+<section class="panel"><h2 data-i18n="totalProgress">Progression du total</h2><div id="curve"></div></section>
+<section class="panel"><h2 data-i18n="dailyChartTitle">Bières et participants par jour sur les 15 derniers jours</h2>
+  <p class="legend"><span class="lg"><i></i><span data-i18n="beersPerDayLegend">Bières par jour</span></span><span class="lg"><i class="k2"></i><span data-i18n="activeParticipantsLegend">Participants actifs (en bas de chaque barre)</span></span></p>
   <div id="days"></div></section>
 </main>
+<script src="assets/i18n.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

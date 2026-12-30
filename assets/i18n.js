@@ -1,0 +1,217 @@
+// Traductions et gestion de la langue du site.
+window.BrolalaI18n = (() => {
+  const translations = {
+    fr: {
+      metaTitle: "Brolala – Le défi des 100 000 bières",
+      rankingsMetaTitle: "Brolala – Classement du défi des 100 000 bières",
+      recordsMetaTitle: "Brolala – Records du défi des 100 000 bières",
+      logoAlt: "Brolala, bar de quartier, murs vivants",
+      newsToggle: "News",
+      newsToggleAria: "Afficher les deux dernières actualités",
+      latestNews: "Les dernières nouvelles",
+      newsCountMax: "Jusqu’à 2 actus",
+      newsClosed: "Ouvre News pour afficher les actualités.",
+      challengeTitle: "Le défi des 100 000 bières",
+      navHome: "Accueil",
+      navRankings: "Classements",
+      navRecords: "Records",
+      beersOutOf: "bières sur 100 000",
+      equivBeer: "de bière",
+      equivKegs: "de 20 L chacun",
+      equivPrice: "à 6,25 € la bière (médiane FR)",
+      averageRate: "Rythme moyen",
+      beersPerDay: "bières par jour",
+      estimatedEnd: "Fin estimée",
+      atCurrentRate: "au rythme actuel",
+      dailyRecord: "Record journalier",
+      participants: "Participants",
+      top3: "TOP 3",
+      bestDrinkers: "Meilleurs buveurs",
+      bestRecruiters: "Meilleurs recruteurs",
+      loadingRecruitmentTop: "Chargement du top 3 des recrutements…",
+      viewFullRankings: "Voir les classements complets",
+      totalProgress: "Progression du total",
+      dailyChartTitle: "Bières et participants par jour sur les 15 derniers jours",
+      beersPerDayLegend: "Bières par jour",
+      activeParticipantsLegend: "Participants actifs (en bas de chaque barre)",
+      fullRanking: "Classement complet",
+      rankingTypeAria: "Type de classement",
+      drinksTab: "Bières",
+      recruitsTab: "Recrutements",
+      drinksPaginationAria: "Pagination du classement des boissons",
+      recruitsPaginationAria: "Pagination du classement des recrutements",
+      recruitmentDataOnOpen: "Les données de recrutement seront chargées à l’ouverture de cet onglet.",
+      personRecords: "Les records par personne",
+      previous: "Précédent",
+      next: "Suivant",
+      page: "Page",
+      recruitsUnit: "recrues",
+      recruiterUnit: "recruteur",
+      recruiterUnitPlural: "recruteurs",
+      beersUnit: "bières",
+      beerUnit: "bière",
+      participantUnit: "participant",
+      participantUnitPlural: "participants",
+      drinksCounted: "bières comptées",
+      loadingNews: "Chargement des actualités…",
+      noNews: "Aucune actualité publiée pour le moment.",
+      newsError: "Impossible de charger les actualités",
+      newsConfigError: "Ajoute le lien CSV de l’onglet News dans assets/app.js pour afficher les actualités.",
+      newsNoUsable: "aucune actualité exploitable; vérifie les colonnes Date, Titre et Texte",
+      loadingRecruitments: "Chargement du classement des recrutements…",
+      recruitmentError: "Impossible de charger les données de recrutement",
+      noRecruitmentRows: "aucune ligne exploitable dans le CSV",
+      dataError: "Impossible de charger les données",
+      csvMissing: "le lien CSV n'est pas encore renseigné dans app.js",
+      noData: "aucune ligne exploitable dans le CSV",
+      paginationMissing: "Classement affiché sans pagination : mets à jour le fichier HTML pour inclure",
+      goalReached: "Objectif atteint",
+      congratulations: "bravo à tous",
+      lastUpdate: "Dernière actualisation le",
+      at: "à",
+      consecutiveDays: "Série de jours consécutifs",
+      mostBeers24h: "Le plus de bières en 24 h",
+      sinceThe: "dès le",
+      dayUnit: "jour",
+      dayUnitPlural: "jours",
+      switchToEnglish: "Passer le site en anglais",
+      switchToFrench: "Passer le site en français",
+      rankingContainerMissing: "le conteneur de classement est absent de la page",
+      rankMovementInfo: "Évolution de la position par rapport à il y a 7 jours.",
+      rankNew: "NOUV.",
+      rankNewTitle: "Nouveau dans le classement cette semaine",
+      rankUpOne: "A gagné 1 place en 7 jours",
+      rankUpMany: "A gagné {count} places en 7 jours",
+      rankDownOne: "A perdu 1 place en 7 jours",
+      rankDownMany: "A perdu {count} places en 7 jours",
+      rankSameTitle: "Même position qu’il y a 7 jours",
+      rankingSearchLabel: "Rechercher un nom",
+      rankingSearchPlaceholder: "2 caractères minimum",
+      rankingSearchNoResults: "Aucun nom correspondant."
+    },
+    en: {
+      metaTitle: "Brolala – The 100,000 Beer Challenge",
+      rankingsMetaTitle: "Brolala – 100,000 Beer Challenge Rankings",
+      recordsMetaTitle: "Brolala – 100,000 Beer Challenge Records",
+      logoAlt: "Brolala, neighborhood bar, living walls",
+      newsToggle: "News",
+      newsToggleAria: "Show the latest two news items",
+      latestNews: "Latest news",
+      newsCountMax: "Up to 2 news items",
+      newsClosed: "Open News to display the latest updates.",
+      challengeTitle: "The 100,000 Beer Challenge",
+      navHome: "Home",
+      navRankings: "Rankings",
+      navRecords: "Records",
+      beersOutOf: "beers out of 100,000",
+      equivBeer: "of beer",
+      equivKegs: "of 20 L each",
+      equivPrice: "at €6.25 per beer (French median)",
+      averageRate: "Average pace",
+      beersPerDay: "beers per day",
+      estimatedEnd: "Estimated finish",
+      atCurrentRate: "at the current pace",
+      dailyRecord: "Daily record",
+      participants: "Participants",
+      top3: "TOP 3",
+      bestDrinkers: "Top drinkers",
+      bestRecruiters: "Top recruiters",
+      loadingRecruitmentTop: "Loading the top 3 recruiters…",
+      viewFullRankings: "View full rankings",
+      totalProgress: "Total progress",
+      dailyChartTitle: "Beers and participants per day over the last 15 days",
+      beersPerDayLegend: "Beers per day",
+      activeParticipantsLegend: "Active participants (at the bottom of each bar)",
+      fullRanking: "Full ranking",
+      rankingTypeAria: "Ranking type",
+      drinksTab: "Drinks",
+      recruitsTab: "Recruitments",
+      drinksPaginationAria: "Drinks ranking pagination",
+      recruitsPaginationAria: "Recruitments ranking pagination",
+      recruitmentDataOnOpen: "Recruitment data will be loaded when this tab is opened.",
+      personRecords: "Records by person",
+      previous: "Previous",
+      next: "Next",
+      page: "Page",
+      recruitsUnit: "recruits",
+      recruiterUnit: "recruiter",
+      recruiterUnitPlural: "recruiters",
+      beersUnit: "beers",
+      beerUnit: "beer",
+      participantUnit: "participant",
+      participantUnitPlural: "participants",
+      drinksCounted: "beers counted",
+      loadingNews: "Loading news…",
+      noNews: "No news published yet.",
+      newsError: "Unable to load news",
+      newsConfigError: "Add the News tab CSV link in assets/app.js to display news.",
+      newsNoUsable: "no usable news found; check the Date, Title and Text columns",
+      loadingRecruitments: "Loading recruitment rankings…",
+      recruitmentError: "Unable to load recruitment data",
+      noRecruitmentRows: "no usable rows found in the CSV",
+      dataError: "Unable to load data",
+      csvMissing: "the CSV link is not configured in app.js",
+      noData: "no usable rows found in the CSV",
+      paginationMissing: "Ranking shown without pagination: update the HTML to include",
+      goalReached: "Goal reached",
+      congratulations: "congratulations to everyone",
+      lastUpdate: "Last updated",
+      at: "at",
+      consecutiveDays: "Longest consecutive-day streak",
+      mostBeers24h: "Most beers in 24 hours",
+      sinceThe: "starting",
+      dayUnit: "day",
+      dayUnitPlural: "days",
+      switchToEnglish: "Switch the site to English",
+      switchToFrench: "Switch the site to French",
+      rankingContainerMissing: "the ranking container is missing from the page",
+      rankMovementInfo: "Position change compared with 7 days ago.",
+      rankNew: "NEW",
+      rankNewTitle: "New to the ranking this week",
+      rankUpOne: "Moved up 1 place in 7 days",
+      rankUpMany: "Moved up {count} places in 7 days",
+      rankDownOne: "Moved down 1 place in 7 days",
+      rankDownMany: "Moved down {count} places in 7 days",
+      rankSameTitle: "Same position as 7 days ago",
+      rankingSearchLabel: "Search a name",
+      rankingSearchPlaceholder: "At least 2 characters",
+      rankingSearchNoResults: "No matching names."
+    }
+  };
+
+  const browserLanguage = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+  let language = browserLanguage.toLowerCase().startsWith("fr") ? "fr" : "en";
+  try {
+    const savedLanguage = localStorage.getItem("brolala-language");
+    if (savedLanguage === "fr" || savedLanguage === "en") language = savedLanguage;
+  } catch (_) {}
+
+  const t = key => translations[language][key] || translations.fr[key] || key;
+  const locale = () => language === "en" ? "en-US" : "fr-FR";
+
+  function applyLanguage() {
+    document.documentElement.lang = language;
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.setAttribute("alt", t(el.dataset.i18nAlt)); });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.setAttribute("placeholder", t(el.dataset.i18nPlaceholder)); });
+    const button = document.getElementById("languageToggle");
+    if (button) {
+      button.dataset.currentLanguage = language;
+      button.setAttribute("aria-label", language === "fr" ? t("switchToEnglish") : t("switchToFrench"));
+    }
+  }
+
+  function setLanguage(nextLanguage) {
+    language = nextLanguage === "en" ? "en" : "fr";
+    try { localStorage.setItem("brolala-language", language); } catch (_) {}
+  }
+
+  return {
+    get current() { return language; },
+    t,
+    locale,
+    applyLanguage,
+    setLanguage
+  };
+})();
